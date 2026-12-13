@@ -2,7 +2,9 @@ import TodoItem from "./TodoItem";
 
 const TodoList = (props) => {
   const {
-    tasks = [], //title, id, isDone
+    tasks = [],
+    onDeleteTaskButtonClick,
+    onTaskCompleteChange, //title, id, isDone
   } = props;
   const hasTasks = true;
 
@@ -17,9 +19,11 @@ const TodoList = (props) => {
             className="todo__item"
             key={task.id}
             {...task}
+            onDeleteTaskButtonClick={onDeleteTaskButtonClick}
             // id={task.id}
             // title={task.title}
             // isDone={task.isDone}
+            onTaskCompleteChange={onTaskCompleteChange}
           />
         );
       })}

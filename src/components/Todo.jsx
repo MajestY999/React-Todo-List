@@ -1,22 +1,34 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import AddTaskForm from "./AddTaskForm";
 import SearchTaskForm from "./SearchTaskForm";
 import TodoInfo from "./TodoInfo";
 import TodoList from "./TodoList";
 
 const Todo = () => {
-  const [tasks, setTasks] = useState([
-    { id: "task-1", title: "Купить молоко", isDone: false },
-    { id: "task-2", title: "Погладить кота", isDone: true },
-  ]);
+  const [tasks, setTasks] = useState(
+    () => {
+      const savedTasks = localStorage.getItem("tasks");
+      if (savedTasks) {
+        return JSON.parse(savedTasks);
+      }
+      return [
+        { id: "task-1", title: "Купить молоко", isDone: false },
+        { id: "task-2", title: "Погладить кота", isDone: true },
+      ];
+    },
 
-  const [newTaskTitle, setNewTaskTitle] = useState("");
+    //выполняет еще до момента первого рендера то есть больше эфективно чем  пологаться на useEffect с пустым массивом зависимостей который отработает после обновления  рендера
+  );
+
+  const [newTaskTitle, setNewTaskTitle] = useState(""); //Внутри скобок написано первоначальное значение до того момента как мы будем что-либо менять там
   //tasks текущее  значение , а setTasks функция с которой будет обновляться  наши данные tasks
   //нельзя просто так менять переменную на прямую, так как это будет работа не верно
   //и вызывать в теле функции как в нашем случае или внутри само функции хуков. Но и нельзя вызывать функции внтури условий или циклов или функций.
   //и нельзя использовать в разметке. потому тчо они будут вызываться в одном и том же порядке при рендере в том числе
+
+  const [searchQuery, setSearchQuery] = useState("");
+
   const deleteAllTasks = () => {
-    // console.log("Удаляем все задачи!");
     const isComfirmed = confirm("Are you sure you want to delete all?");
 
     if (isComfirmed) {
@@ -29,19 +41,19 @@ const Todo = () => {
   };
 
   const toggleTaskComplete = (taskId, isDone) => {
-  setTasks(
-    tasks.map(task => {
-      if(task.id ===taskId)
-      {
-        return {...task, isDone}
-      }return task
-    })
-  )
+    setTasks(
+      tasks.map((task) => {
+        if (task.id === taskId) {
+          return { ...task, isDone };
+        }
+        return task;
+      }),
+    );
   };
 
-  const fiterTasks = (query) => {
-    console.log(`Поиск: ${query}`);
-  };
+  // const fiterTasks = (query) => {
+  //   console.log(`Поиск: ${query}`);
+  // };
 
   const addTask = () => {
     if (newTaskTitle.trim().length > 0) {
@@ -50,10 +62,24 @@ const Todo = () => {
         title: newTaskTitle,
         isDone: false,
       };
-      setTasks([...tasks, newTask]); //для обновления state переменной  setTasks.
-      setNewTaskTitle("");
+      setTasks([...tasks, newTask]); //это функция, которая принимает новое значение и говорит React: «Замени старое значение tasks на вот это новое и перерисуй компонент».
+      setNewTaskTitle(""); //обновление поля ввода(очищение) после добавления задачи
+      //Нужно выполнить сброс нашейго поискового запроса в фильтрации
+      setSearchQuery("");
     }
   };
+  //реакт запускает каждый(но с ноября 2025 нельзя вызывать внутри стейт хук эффект, говорю как не ламков а я ) useEffect  миниум 1 без разницы изменяются ли значения зависимостей или нет.
+  useEffect(() => {
+    localStorage.setItem("tasks", JSON.stringify(tasks)); //lacalStorage данные можно хранить только в виде строк
+  }, [tasks]);
+
+  const clearSearchQuery = searchQuery.trim().toLowerCase(); //Обрезание от пробелов по бокам запроса в поиск
+  const filtredTasks =
+    clearSearchQuery.length > 0
+      ? tasks.filter(({ title }) =>
+          title.toLowerCase().includes(clearSearchQuery),
+        )
+      : null; //ноль для того чтобы если наша длинна чистого запроса ноль в filtred tasks, все обнулялось
 
   return (
     <div className="todo">
@@ -63,7 +89,10 @@ const Todo = () => {
         newTaskTitle={newTaskTitle}
         setNewTaskTitle={setNewTaskTitle}
       />
-      <SearchTaskForm onSearchInput={fiterTasks} />
+      <SearchTaskForm
+        setSearchQuery={setSearchQuery}
+        searchQuery={searchQuery}
+      />
       <TodoInfo
         total={tasks.length}
         done={tasks.filter(({ isDone }) => isDone).length}
@@ -73,6 +102,7 @@ const Todo = () => {
         tasks={tasks}
         onDeleteTaskButtonClick={deleteTask}
         onTaskCompleteChange={toggleTaskComplete}
+        filtredTasks={filtredTasks}
       />
     </div>
   );

@@ -1,7 +1,7 @@
 import Field from "./Field";
 
 const SearchTaskForm = (props) => {
-  const { onSearchInput } = props;
+  const { setSearchQuery, SearchQuery } = props;
 
   return (
     <form
@@ -13,7 +13,8 @@ const SearchTaskForm = (props) => {
         label="Search task"
         id="search-task"
         type="search"
-        onInput={(event) => onSearchInput(event.target.value)}
+        value={SearchQuery}
+        onInput={(event) => setSearchQuery(event.target.value)} //перехватывать каждую букву, которую вводит пользователь, и отправлять её в память React, чтобы код всегда знал, что прямо сейчас написано в поле.
       />
     </form>
   );

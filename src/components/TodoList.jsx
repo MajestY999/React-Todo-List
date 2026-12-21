@@ -6,6 +6,8 @@ const TodoList = (props) => {
     onDeleteTaskButtonClick,
     filtredTasks,
     onTaskCompleteChange, //title, id, isDone
+    firstInCompleteTaskRef,
+    firstInCompleteTaskId,
   } = props;
   const hasTasks = tasks.length > 0;
   const isEmptyFiltredTasks = filtredTasks?.length === 0; //? проверка на то чтобы наш filtredTasks на нуль так как он в своей логике может быть нуль
@@ -25,6 +27,9 @@ const TodoList = (props) => {
             className="todo__item"
             key={task.id}
             {...task}
+            ref={
+              task.id === firstInCompleteTaskId ? firstInCompleteTaskRef : null
+            }
             onDeleteTaskButtonClick={onDeleteTaskButtonClick}
             onTaskCompleteChange={onTaskCompleteChange}
           />

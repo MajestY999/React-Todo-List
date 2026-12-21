@@ -1,5 +1,5 @@
 const Field = (props) => {
-  const { className = "", id, label, value, type = "text", onInput } = props;
+  const { className = "", id, label, value, type = "text", onInput, ref, } = props;
 
   return (
     <div className={`field ${className}`}>
@@ -14,6 +14,7 @@ const Field = (props) => {
         type={type}
         onInput={onInput}
         value={value}
+        ref={ref}
       />
     </div>
   );
